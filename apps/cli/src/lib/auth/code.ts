@@ -14,11 +14,17 @@ import crypto from "crypto";
 }
 
  async function base64Encode(str: string): Promise<string> {
-    return Buffer.from(str).toString("base64url");
+     return str.replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
 }
 
-export async function generateCodeChallenge(): Promise<string> {
-    const secureString = generateSecureString(64);
-    const hashed = await hashSha256(secureString);
-    return base64Encode(hashed);
+export async function generateCodeChallenge(): Promise<{
+    codeChallenge: string;
+    codeVerifier: string;
+}> {
+    const codeVerifier = generateSecureString(64);
+    const hashed = await hashSha256(codeVerifier);
+    return {
+        codeChallenge: await base64Encode(hashed),
+        codeVerifier,
+    };
 }
