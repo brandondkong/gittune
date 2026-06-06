@@ -1,0 +1,17 @@
+{
+    "name": "@gittune/cli",
+    "type": "commonjs",
+    "version": "0.1.0",
+    "scripts": {
+        "build": "esbuild src/main.ts --bundle --platform=node --outdir=dist"
+    },
+    "devDependencies": {
+        "@types/node": "^25.9.1",
+        "esbuild": "^0.28.0"
+    },
+    "dependencies": {
+        "commander": "^15.0.0",
+        "dotenv": "^17.4.2",
+        "open": "^11.0.0"
+    }
+}
