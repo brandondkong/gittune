@@ -1,8 +1,6 @@
 import { Command } from "commander";
-import { ensureAuth, getSpotifyAuthorizationUrl } from "../lib/auth/auth";
-import open from "open";
-import { generateCodeChallenge, generateSecureString } from "../lib/auth/code";
-import { startCallbackServer } from "../lib/auth/server";
+import { makeAuthenticatedRequest, retrieveAccessTokenOrchestrator } from "../lib/auth/auth";
+import { getPlaylistDetails } from "../lib/spotify/playlist";
 
 function getPlaylistIdFromUrl(urlString: string): string | undefined {
    try {
@@ -20,32 +18,15 @@ const initCommand = new Command("init")
         const playlistId = getPlaylistIdFromUrl(playlistUrl);
         if (!playlistId) {
             console.error("url %s is not a valid Spotify playlist URL", playlistUrl);
-        }
-        console.log("Playlist id: %s", playlistId);
-
-        const isAuthenticated = ensureAuth();
-        if (!isAuthenticated) {
-            const state = generateSecureString(16);
-            console.log("Not logged in... Authenticating");
-            const authUrl = getSpotifyAuthorizationUrl({
-                code: await generateCodeChallenge(),
-                redirectUri: "http://127.0.0.1:5544/callback",
-                state,
-            })
-            await open(authUrl.toString());
-
-            const code = await startCallbackServer(5544, state);
-            console.log(code);
             return;
         }
 
-        await fetch(`https://api.spotify.com/v1/playlists/${playlistId}`, {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${2}`
-            }
-        });
+        const playlist = await getPlaylistDetails(playlistId);
+        if (!playlist.ok) {
+            console.error(playlist.reason);
+            return;
+        }
+        console.log(playlist.data.items);
     })
 
 export default initCommand;
