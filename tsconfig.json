@@ -1,0 +1,14 @@
+{
+    "$schema": "https://json.schemastore.org/tsconfig",
+    "compilerOptions": {
+        "target": "es2022",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+
+        "noEmit": false,
+        "outDir": "./dist",
+        "types": ["node"],
+        "rootDir": "apps/cli"
+    },
+    "include": ["apps/cli"]
+}
